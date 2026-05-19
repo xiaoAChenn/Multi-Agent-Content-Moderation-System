@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi-Agent Moderation</title>
+</head>
+<body>
+    <h1>自动化内容审核系统</h1>
+    <input type="text" id="content" placeholder="输入内容">
+    <button onclick="submitTask()">提交任务</button>
+
+    <h2>待审核任务</h2>
+    <ul id="task-list"></ul>
+
+<script>
+async function submitTask() {
+    const content = document.getElementById('content').value;
+    await fetch('http://localhost:8000/tasks/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content})
+    });
+    document.getElementById('content').value = '';
+    loadTasks();
+}
+
+async function loadTasks() {
+    const res = await fetch('http://localhost:8000/tasks/');
+    const data = await res.json();
+    const ul = document.getElementById('task-list');
+    ul.innerHTML = '';
+    data.tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.textContent = `${task[0]}: ${task[1]}`;
+        ul.appendChild(li);
+    });
+}
+
+setInterval(loadTasks, 2000);
+loadTasks();
+</script>
+</body>
+</html>
